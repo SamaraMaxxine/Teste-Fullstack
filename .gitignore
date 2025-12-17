@@ -22,3 +22,15 @@ coverage/
 
 # Windows NTFS alternate stream copies
 *:Zone.Identifier
+
+# Angular specific
+.angular/
+.angular/cache/
+out-tsc/
+tmp/
+.npm/
+.eslintcache
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
