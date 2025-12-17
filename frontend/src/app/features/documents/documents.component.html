@@ -1,0 +1,76 @@
+<div class="container">
+  <div class="flex justify-between align-center mb-20">
+    <h1>Documentos</h1>
+    <button mat-raised-button color="primary" (click)="createDocument()">
+      <mat-icon>add</mat-icon>
+      Novo Documento
+    </button>
+  </div>
+
+  <mat-card>
+    <mat-card-content>
+      <div *ngIf="loading" class="text-center">
+        <mat-spinner></mat-spinner>
+        <p>Carregando documentos...</p>
+      </div>
+
+      <div *ngIf="!loading && documents.length === 0" class="text-center">
+        <mat-icon class="large-icon">description</mat-icon>
+        <h3>Nenhum documento encontrado</h3>
+        <p>Crie seu primeiro documento para começar</p>
+        <button mat-raised-button color="primary" (click)="createDocument()">
+          <mat-icon>add</mat-icon>
+          Criar Documento
+        </button>
+      </div>
+
+      <div *ngIf="!loading && documents.length > 0">
+        <table mat-table [dataSource]="documents" class="full-width">
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef>Nome</th>
+            <td mat-cell *matCellDef="let document">{{ document.name }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="company">
+            <th mat-header-cell *matHeaderCellDef>Empresa</th>
+            <td mat-cell *matCellDef="let document">{{ document.company }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef>Status</th>
+            <td mat-cell *matCellDef="let document">
+              <span class="status-badge" [ngClass]="getStatusClass(document.status)">
+                {{ document.status }}
+              </span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="created_at">
+            <th mat-header-cell *matHeaderCellDef>Criado em</th>
+            <td mat-cell *matCellDef="let document">
+              {{ document.created_at | date:'dd/MM/yyyy HH:mm' }}
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef>Ações</th>
+            <td mat-cell *matCellDef="let document">
+              <button mat-icon-button (click)="viewDocument(document.id)" matTooltip="Ver detalhes">
+                <mat-icon>visibility</mat-icon>
+              </button>
+              <button mat-icon-button (click)="reanalyzeDocument(document.id)" matTooltip="Reanalisar">
+                <mat-icon>refresh</mat-icon>
+              </button>
+              <button mat-icon-button (click)="deleteDocument(document.id)" matTooltip="Excluir" color="warn">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+        </table>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>

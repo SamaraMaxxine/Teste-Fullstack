@@ -1,0 +1,99 @@
+<div class="container">
+  <div class="flex justify-between align-center mb-20">
+    <h1>Novo Documento</h1>
+    <button mat-button (click)="cancel()">
+      <mat-icon>arrow_back</mat-icon>
+      Voltar
+    </button>
+  </div>
+
+  <mat-card>
+    <mat-card-content>
+      <form [formGroup]="documentForm" (ngSubmit)="onSubmit()">
+        <div class="form-row">
+          <mat-form-field class="full-width">
+            <mat-label>Nome do Documento</mat-label>
+            <input matInput formControlName="name" placeholder="Digite o nome do documento">
+            <mat-error *ngIf="documentForm.get('name')?.hasError('required')">
+              Nome é obrigatório
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <div class="form-row">
+          <mat-form-field class="full-width">
+            <mat-label>Empresa</mat-label>
+            <mat-select formControlName="company">
+              <mat-option *ngFor="let company of companies" [value]="company.id">
+                {{ company.name }}
+              </mat-option>
+            </mat-select>
+            <mat-error *ngIf="documentForm.get('company')?.hasError('required')">
+              Empresa é obrigatória
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <div class="form-row">
+          <mat-form-field class="full-width">
+            <mat-label>URL do PDF</mat-label>
+            <input matInput formControlName="pdf_url" placeholder="https://exemplo.com/documento.pdf">
+            <mat-error *ngIf="documentForm.get('pdf_url')?.hasError('required')">
+              URL do PDF é obrigatória
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <div class="signers-section">
+          <div class="flex justify-between align-center mb-20">
+            <h3>Signatários</h3>
+            <button mat-icon-button type="button" (click)="addSigner()" matTooltip="Adicionar signatário">
+              <mat-icon>add</mat-icon>
+            </button>
+          </div>
+
+          <div formArrayName="signers">
+            <div *ngFor="let signer of signersArray.controls; let i = index" [formGroupName]="i" class="signer-form">
+              <div class="flex gap-10 align-center">
+                <mat-form-field class="flex-1">
+                  <mat-label>Nome do Signatário</mat-label>
+                  <input matInput formControlName="name" placeholder="Nome completo">
+                  <mat-error *ngIf="signer.get('name')?.hasError('required')">
+                    Nome é obrigatório
+                  </mat-error>
+                </mat-form-field>
+
+                <mat-form-field class="flex-1">
+                  <mat-label>E-mail</mat-label>
+                  <input matInput formControlName="email" placeholder="email@exemplo.com">
+                  <mat-error *ngIf="signer.get('email')?.hasError('required')">
+                    E-mail é obrigatório
+                  </mat-error>
+                  <mat-error *ngIf="signer.get('email')?.hasError('email')">
+                    E-mail inválido
+                  </mat-error>
+                </mat-form-field>
+
+                <button mat-icon-button type="button" (click)="removeSigner(i)" 
+                        [disabled]="signersArray.length === 1" matTooltip="Remover signatário">
+                  <mat-icon>remove</mat-icon>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button mat-button type="button" (click)="cancel()" [disabled]="submitting">
+            Cancelar
+          </button>
+          <button mat-raised-button color="primary" type="submit" 
+                  [disabled]="documentForm.invalid || submitting">
+            <mat-spinner diameter="20" *ngIf="submitting"></mat-spinner>
+            <span *ngIf="!submitting">Criar Documento</span>
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+</div>

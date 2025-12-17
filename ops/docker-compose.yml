@@ -1,0 +1,67 @@
+version: "3.9"
+services:
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: zapsign
+      POSTGRES_USER: zapsign
+      POSTGRES_PASSWORD: zapsign
+    ports: ["5433:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U zapsign"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    environment:
+      POSTGRES_DB: zapsign
+      POSTGRES_USER: zapsign
+      POSTGRES_PASSWORD: zapsign
+      POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
+      ZAPSIGN_BASE_URL: https://sandbox.api.zapsign.com.br/api/v1
+      ZAPSIGN_API_TOKEN: ${ZAPSIGN_API_TOKEN:-82f65ffa-34b7-4041-a5fa-19f7b4cdea0bdc5561cd-505d-4d7f-94b7-1bf4beb32ac9}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      DEBUG: "1"
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-dev-secret-key-change-in-production}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports: ["8000:8000"]
+    volumes:
+      - ../backend:/app
+      - media_volume:/app/media
+      - static_volume:/app/static
+
+  frontend:
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile
+    ports: ["4200:4200"]
+    volumes:
+      - ../frontend:/app
+      - /app/node_modules
+    environment:
+      - CHOKIDAR_USEPOLLING=true
+    depends_on:
+      - backend
+
+  n8n:
+    image: n8nio/n8n:latest
+    ports: ["5678:5678"]
+    environment:
+      - N8N_SECURE_COOKIE=false
+      - N8N_BASIC_AUTH_ACTIVE=true
+      - N8N_BASIC_AUTH_USER=admin
+      - N8N_BASIC_AUTH_PASSWORD=admin123
+    volumes:
+      - n8n_data:/home/node/.n8n
+
+volumes:
+  media_volume:
+  static_volume:
+  n8n_data:
